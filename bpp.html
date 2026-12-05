@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard ‹ BPP.GOV.NG — WordPress Federal Admin</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for procurement metrics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- FontAwesome 6 icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            wp: {
+              bar: '#1d2327',
+              barhover: '#2c3338',
+              sidebar: '#23282d',
+              sidehover: '#191e23',
+              sideactive: '#0073aa',
+              blue: '#2271b1',
+              bluehover: '#135e96',
+              bg: '#f0f0f1',
+              card: '#ffffff',
+              border: '#c3c4c7',
+              text: '#3c434a',
+              dimmed: '#a7aaad'
+            },
+            ng: {
+              green: '#008751',
+              greenDark: '#005f39',
+              greenLight: '#e6f4ea',
+              gold: '#c59b27'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+      background-color: #f0f0f1;
+      color: #3c434a;
+      overflow-x: hidden;
+    }
+
+    /* Classic WordPress Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c1c1c1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #8c8f94;
+    }
+
+    /* WordPress Sidebar Active Arrow indicator */
+    .wp-nav-item {
+      position: relative;
+      transition: background 0.12s ease-in-out, color 0.12s ease-in-out;
+    }
+    .wp-nav-item.active {
+      background-color: #0073aa !important;
+      color: #ffffff !important;
+      font-weight: 600;
+    }
+    .wp-nav-item.active::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      border-style: solid;
+      border-width: 8px 8px 8px 0;
+      border-color: transparent #f0f0f1 transparent transparent;
+    }
+    .wp-nav-item:hover:not(.active) {
+      background-color: #191e23;
+      color: #72aee6;
+    }
+
+    /* Nigerian Federal Green Stripe */
+    .ng-stripe-bar {
+      background: linear-gradient(90deg, #008751 0%, #008751 33.3%, #ffffff 33.3%, #ffffff 66.6%, #008751 66.6%, #008751 100%);
+      height: 2.5px;
+    }
+
+    /* Modal Fade Animation */
+    .modal-enter {
+      animation: modalIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.96) translateY(-10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased select-none">
+
+  <!-- Nigeria Flag Mini Stripe -->
+  <div class="ng-stripe-bar w-full fixed top-0 left-0 z-50"></div>
+
+  <!-- ==================== TOP WORDPRESS ADMIN BAR ==================== -->
+  <header class="h-8 bg-wp-bar text-gray-300 text-xs flex items-center justify-between px-3 fixed top-0 left-0 right-0 z-40 shadow-sm mt-[2.5px]">
+    <!-- Left Section -->
+    <div class="flex items-center space-x-3">
+      <!-- WP & BPP Crest Dropdown Trigger -->
+      <div class="relative group">
+        <button class="flex items-center space-x-1.5 py-1 px-1.5 text-gray-200 hover:text-white hover:bg-wp-barhover rounded transition">
+          <i class="fa-brands fa-wordpress text-sm text-[#72aee6]"></i>
+          <span class="font-bold tracking-tight">BPP.GOV.NG</span>
+          <span class="text-[9px] bg-ng-green text-white font-mono font-semibold px-1 py-0.5 rounded ml-1">FED</span>
+        </button>
+        <!-- WP Submenu Dropdown -->
+        <div class="hidden group-hover:block absolute left-0 top-7 w-52 bg-wp-sidebar border border-gray-700 shadow-xl rounded-b py-1 z-50 text-xs">
+          <a href="javascript:void(0)" onclick="showToast('Bureau of Public Procurement - Established under PPA 2007')" class="block px-3 py-1.5 text-gray-300 hover:text-white hover:bg-wp-blue">About BPP Portal</a>
+          <a href="javascript:void(0)" onclick="showToast('Opening Federal e-Procurement Documentation')" class="block px-3 py-1.5 text-gray-300 hover:text-white hover:bg-wp-blue">Documentation & PPA Act</a>
+          <a href="javascript:void(0)" onclick="showToast('Contact Galaxy Backbone & BPP IT Desk')" class="block px-3 py-1.5 text-gray-300 hover:text-white hover:bg-wp-blue">Galaxy Backbone Support</a>
+        </div>
+      </div>
+
+      <!-- Domain Live Badge -->
+      <div class="hidden sm:flex items-center space-x-1.5 bg-[#2c3338] px-2 py-0.5 rounded border border-gray-700">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span class="font-mono text-[11px] text-gray-200">bpp.gov.ng</span>
+        <span class="text-[10px] text-gray-400">DNS: OK</span>
+      </div>
+
+      <!-- + New Quick Action Dropdown -->
+      <div class="relative group">
+        <button class="flex items-center space-x-1 py-1 px-2 text-gray-200 hover:text-white hover:bg-wp-barhover rounded transition font-medium">
+          <i class="fa-solid fa-plus text-[10px] text-ng-green"></i>
+          <span>New</span>
+          <i class="fa-solid fa-caret-down text-[8px] ml-0.5 text-gray-400"></i>
+        </button>
+        <div class="hidden group-hover:block absolute left-0 top-7 w-48 bg-wp-sidebar border border-gray-700 shadow-xl rounded-b py-1 z-50 text-xs">
+          <a href="javascript:void(0)" onclick="openSubdomainModal()" class="flex items-center space-x-2 px-3 py-1.5 text-emerald-400 hover:text-white hover:bg-wp-blue font-semibold">
+            <i class="fa-solid fa-globe w-4"></i>
+            <span>Register Subdomain</span>
+          </a>
+          <a href="javascript:void(0)" onclick="openTenderModal()" class="flex items-center space-x-2 px-3 py-1.5 text-gray-300 hover:text-white hover:bg-wp-blue">
+            <i class="fa-solid fa-file-signature w-4"></i>
+            <span>Procurement Tender</span>
+          </a>
+          <a href="javascript:void(0)" onclick="showToast('Open New Contractor Pre-Qualification form')" class="flex items-center space-x-2 px-3 py-1.5 text-gray-300 hover:text-white hover:bg-wp-blue">
+            <i class="fa-solid fa-id-card w-4"></i>
+            <span>Contractor (NPR)</span>
+          </a>
+          <a href="javascript:void(0)" onclick="showToast('Publish Federal Circular Draft')" class="flex items-center space-x-2 px-3 py-1.5 text-gray-300 hover:text-white hover:bg-wp-blue">
+            <i class="fa-solid fa-bullhorn w-4"></i>
+            <span>Gazette Notice</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- DIRECT TOP BAR SUBDOMAIN BUTTON -->
+      <button onclick="openSubdomainModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-2.5 py-0.5 rounded text-[11px] flex items-center space-x-1 shadow transition">
+        <i class="fa-solid fa-globe text-[10px]"></i>
+        <span>Register Subdomain</span>
+      </button>
+
+      <!-- Federal Notice Pill -->
+      <span class="hidden xl:inline text-[11px] text-yellow-400 font-mono">
+        <i class="fa-solid fa-shield-halved mr-1"></i>Federal Republic of Nigeria
+      </span>
+    </div>
+
+    <!-- Right Section -->
+    <div class="flex items-center space-x-3">
+      <!-- Search Trigger -->
+      <div class="hidden md:flex items-center relative">
+        <input type="text" id="topSearchBar" placeholder="Search tenders, subdomains..." onkeyup="quickGlobalSearch(this.value)" class="bg-[#2c3338] text-gray-200 placeholder-gray-400 text-xs rounded px-2.5 py-0.5 w-48 focus:w-64 transition-all focus:outline-none focus:ring-1 focus:ring-wp-blue border border-gray-700">
+        <i class="fa-solid fa-magnifying-glass absolute right-2 text-gray-400 pointer-events-none text-[10px]"></i>
+      </div>
+
+      <!-- Notifications Bell -->
+      <div class="relative cursor-pointer text-gray-300 hover:text-white p-1" onclick="showToast('Notifications: 3 Subdomains awaiting DNS propagation; 19 Tenders open')">
+        <i class="fa-regular fa-bell text-xs"></i>
+        <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+      </div>
+
+      <!-- User Profile Dropdown -->
+      <div class="relative group cursor-pointer">
+        <div class="flex items-center space-x-2 px-2 py-0.5 rounded hover:bg-wp-barhover text-gray-200">
+          <span class="hidden sm:inline text-xs">Howdy, <strong class="text-white">Federal Admin</strong></span>
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=64&h=64&fit=crop&crop=face" class="w-5 h-5 rounded-full border border-gray-500" alt="Avatar">
+        </div>
+        <div class="hidden group-hover:block absolute right-0 top-7 w-48 bg-wp-sidebar border border-gray-700 shadow-xl rounded-b py-1 z-50 text-xs">
+          <div class="px-3 py-2 border-b border-gray-700 text-gray-400">
+            <p class="font-bold text-gray-200">Federal Administrator</p>
+            <p class="text-[10px] truncate">admin@bpp.gov.ng</p>
+          </div>
+          <a href="javascript:void(0)" onclick="showToast('Editing Federal Officer Profile')" class="block px-3 py-1.5 text-gray-300 hover:text-white hover:bg-wp-blue">Edit Profile</a>
+          <a href="javascript:void(0)" onclick="showToast('Subdomain quota: 15 / 15 reached for root domain')" class="block px-3 py-1.5 text-gray-300 hover:text-white hover:bg-wp-blue">Domain Allocations</a>
+          <a href="javascript:void(0)" onclick="showToast('Logging out session...')" class="block px-3 py-1.5 text-red-400 hover:text-white hover:bg-red-600">Log Out</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== BODY CONTAINER ==================== -->
+  <div class="flex flex-1 pt-8">
+
+    <!-- WORDPRESS SIDEBAR -->
+    <aside id="wpSidebar" class="w-56 bg-wp-sidebar text-gray-300 flex-shrink-0 flex flex-col justify-between select-none transition-all duration-200 z-30 min-h-[calc(100vh-32px)]">
+      <div>
+        <!-- Sidebar Brand Header -->
+        <div class="px-4 py-3 bg-[#191e23] border-b border-gray-800 flex items-center space-x-2.5">
+          <div class="w-7 h-7 rounded bg-ng-green flex items-center justify-center text-white font-bold text-xs shadow-sm border border-emerald-400">
+            <i class="fa-solid fa-landmark"></i>
+          </div>
+          <div class="overflow-hidden" id="brandText">
+            <h1 class="text-xs font-bold tracking-wide text-white truncate">BPP.GOV.NG</h1>
+            <p class="text-[10px] text-gray-400 truncate">Bureau of Public Procurement</p>
+          </div>
+        </div>
+
+        <!-- Sidebar Navigation Menu -->
+        <nav class="py-2 text-[13px]" id="sidebarNav">
+          <!-- 1. Dashboard -->
+          <a href="javascript:void(0)" onclick="switchTab('dashboard')" id="nav-dashboard" class="wp-nav-item active flex items-center justify-between px-3.5 py-2 text-gray-300 cursor-pointer">
+            <div class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-gauge-high w-4 text-center"></i>
+              <span class="menu-label">Dashboard</span>
+            </div>
+            <span class="menu-badge bg-wp-blue text-white text-[10px] rounded px-1.5 py-0.2 font-semibold">Home</span>
+          </a>
+
+          <!-- 2. Subdomains (Core Requirement) -->
+          <a href="javascript:void(0)" onclick="switchTab('subdomains')" id="nav-subdomains" class="wp-nav-item flex items-center justify-between px-3.5 py-2 text-gray-300 cursor-pointer group">
+            <div class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-globe w-4 text-center text-emerald-400 group-hover:text-emerald-300"></i>
+              <span class="menu-label font-medium text-emerald-300">Subdomains</span>
+            </div>
+            <span id="subdomainBadgeCount" class="menu-badge bg-emerald-600 text-white text-[10px] rounded px-1.5 py-0.2 font-bold">5 Active</span>
+          </a>
+
+          <!-- 3. Tenders & Contracts -->
+          <a href="javascript:void(0)" onclick="switchTab('tenders')" id="nav-tenders" class="wp-nav-item flex items-center justify-between px-3.5 py-2 text-gray-300 cursor-pointer">
+            <div class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-file-contract w-4 text-center"></i>
+              <span class="menu-label">Tenders & Contracts</span>
+            </div>
+            <span class="menu-badge bg-blue-600 text-white text-[10px] rounded px-1.5 py-0.2 font-semibold" id="tenderCountBadge">142</span>
+          </a>
+
+          <!-- 4. Contractor Database (NPR) -->
+          <a href="javascript:void(0)" onclick="switchTab('contractors')" id="nav-contractors" class="wp-nav-item flex items-center justify-between px-3.5 py-2 text-gray-300 cursor-pointer">
+            <div class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-id-card-clip w-4 text-center"></i>
+              <span class="menu-label">Contractors (NPR)</span>
+            </div>
+            <span class="menu-badge bg-amber-600 text-white text-[10px] rounded px-1.5 py-0.2 font-semibold">8.4k</span>
+          </a>
+
+          <!-- 5. No-Objection Certificates -->
+          <a href="javascript:void(0)" onclick="switchTab('no-objection')" id="nav-no-objection" class="wp-nav-item flex items-center justify-between px-3.5 py-2 text-gray-300 cursor-pointer">
+            <div class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-stamp w-4 text-center"></i>
+              <span class="menu-label">No-Objection Certs</span>
+            </div>
+            <span class="menu-badge bg-red-600 text-white text-[10px] rounded px-1.5 py-0.2 font-semibold animate-pulse">19</span>
+          </a>
+
+          <!-- 6. Circulars & Gazette -->
+          <a href="javascript:void(0)" onclick="switchTab('circulars')" id="nav-circulars" class="wp-nav-item flex items-center justify-between px-3.5 py-2 text-gray-300 cursor-pointer">
+            <div class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-book-bookmark w-4 text-center"></i>
+              <span class="menu-label">Circulars & Gazette</span>
+            </div>
+            <span class="menu-badge bg-gray-600 text-white text-[10px] rounded px-1.5 py-0.2">64</span>
+          </a>
+
+          <div class="my-2 border-t border-gray-700/60 mx-3"></div>
+
+          <!-- 7. Settings -->
+          <a href="javascript:void(0)" onclick="switchTab('settings')" id="nav-settings" class="wp-nav-item flex items-center justify-between px-3.5 py-2 text-gray-300 cursor-pointer">
+            <div class="flex items-center space-x-2.5">
+              <i class="fa-solid fa-sliders w-4 text-center"></i>
+              <span class="menu-label">Portal Settings</span>
+            </div>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Collapse Sidebar (WP Style) -->
+      <div class="p-2 border-t border-gray-800 text-xs">
+        <button onclick="toggleSidebar()" class="w-full py-1.5 px-3 flex items-center space-x-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded transition" id="collapseBtn">
+          <i class="fa-solid fa-circle-arrow-left text-sm" id="collapseIcon"></i>
+          <span id="collapseText">Collapse menu</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT CANVAS ==================== -->
+    <main class="flex-1 bg-wp-bg p-4 md:p-6 overflow-y-auto">
+
+      <!-- WP Screen Meta Bar / Notification Banner -->
+      <div class="mb-4 bg-white border-l-4 border-ng-green px-4 py-2.5 rounded shadow-sm text-xs md:text-sm text-gray-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-circle-check text-ng-green text-base"></i>
+          <div>
+            <strong class="text-gray-900 font-semibold">BPP.GOV.NG Federal e-Procurement Portal</strong>
+            <span class="text-gray-500 ml-1">— Fiscal Year 2026/2027 Regulatory System Active.</span>
+          </div>
+        </div>
+        <div class="flex items-center space-x-3 text-xs">
+          <button onclick="openSubdomainModal()" class="text-emerald-700 hover:text-emerald-900 font-bold underline flex items-center space-x-1">
+            <i class="fa-solid fa-plus-circle text-xs"></i>
+            <span>Register Subdomain Now</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== TAB 1: DASHBOARD VIEW ==================== -->
+      <section id="view-dashboard" class="space-y-5">
+        
+        <!-- Header & Action Ribbon -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-2 border-b border-gray-300 gap-3">
+          <div>
+            <h1 class="text-2xl font-normal text-gray-900 tracking-tight flex items-center gap-2">
+              <span>Federal Procurement Dashboard</span>
+              <span class="text-xs font-mono font-medium text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded">
+                Zone: bpp.gov.ng
+              </span>
+            </h1>
+            <p class="text-xs text-gray-500 mt-0.5">National Open Contracting Portal & Official Subdomain Provisioning Authority</p>
+          </div>
+          
+          <div class="flex items-center space-x-2">
+            <!-- PROMINENT REGISTER SUBDOMAIN BUTTON -->
+            <button onclick="openSubdomainModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2 rounded shadow-sm flex items-center space-x-2 transition transform active:scale-95">
+              <i class="fa-solid fa-globe"></i>
+              <span>Register Subdomain</span>
+            </button>
+            <button onclick="openTenderModal()" class="bg-wp-blue hover:bg-wp-bluehover text-white text-xs font-medium px-3.5 py-2 rounded shadow-sm flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-plus"></i>
+              <span>New Tender</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- QUICK SUBDOMAIN LOOKUP BANNER WIDGET -->
+        <div class="bg-gradient-to-r from-[#1d2327] to-[#2c3338] rounded-lg shadow-md p-4 text-white border border-gray-700 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center space-x-2">
+              <span class="bg-emerald-500 text-white text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded">DNS Delegation Notice</span>
+              <span class="text-xs text-gray-300">Root Domain: <strong>BPP.GOV.NG</strong></span>
+            </div>
+            <h3 class="text-sm font-semibold text-white">Need an MDA or Contractor Portal Subdomain?</h3>
+            <p class="text-xs text-gray-300 max-w-xl">
+              Due to Federal registry capacity on root <code class="bg-black/40 px-1 py-0.5 rounded text-emerald-400">bpp.gov.ng</code>, instant subdomains are issued through our approved multi-tier Nigerian extensions (<code class="text-yellow-300">.bpp.gov.ngg.com.ng</code>, <code class="text-yellow-300">.bpp.gov.ngg.lt</code>, <code class="text-yellow-300">.bpp.gov.ngg.pt</code>, <code class="text-yellow-300">.bpp.gov.nggg</code>).
+            </p>
+          </div>
+          <div class="flex items-center space-x-2 w-full md:w-auto">
+            <input type="text" id="dashQuickSubdomainInput" placeholder="Enter subdomain (e.g. FederalContractor)" class="text-xs px-3 py-2 rounded bg-gray-800 border border-gray-600 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-400 w-full md:w-56">
+            <button onclick="quickRegisterFromDash()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded shadow whitespace-nowrap">
+              Check Availability
+            </button>
+          </div>
+        </div>
+
+        <!-- METRIC CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Card 1: Subdomains Active -->
+          <div class="bg-white border-t-4 border-t-emerald-500 border border-gray-200 rounded p-4 shadow-sm relative hover:shadow-md transition cursor-pointer" onclick="switchTab('subdomains')">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Registered Subdomains</p>
+                <h3 class="text-2xl font-bold text-gray-900 mt-1" id="dashSubdomainCount">5</h3>
+              </div>
+              <div class="p-2.5 rounded-lg bg-emerald-50 text-emerald-600">
+                <i class="fa-solid fa-globe text-xl"></i>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+              <span class="text-emerald-700 font-semibold flex items-center"><i class="fa-solid fa-check mr-1"></i>SSL & DNS Active</span>
+              <span class="text-wp-blue hover:underline">Manage records &rsaquo;</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Active Tenders -->
+          <div class="bg-white border-t-4 border-t-wp-blue border border-gray-200 rounded p-4 shadow-sm relative hover:shadow-md transition cursor-pointer" onclick="switchTab('tenders')">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Active Tenders (MDAs)</p>
+                <h3 class="text-2xl font-bold text-gray-900 mt-1" id="dashTenderCount">142</h3>
+              </div>
+              <div class="p-2.5 rounded-lg bg-blue-50 text-wp-blue">
+                <i class="fa-solid fa-file-contract text-xl"></i>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+              <span class="text-emerald-600 font-semibold">+8 this week</span>
+              <span class="text-wp-blue hover:underline">Open bids &rsaquo;</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Contractors -->
+          <div class="bg-white border-t-4 border-t-amber-500 border border-gray-200 rounded p-4 shadow-sm relative hover:shadow-md transition cursor-pointer" onclick="switchTab('contractors')">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Certified Vendors (NPR)</p>
+                <h3 class="text-2xl font-bold text-gray-900 mt-1">8,420</h3>
+              </div>
+              <div class="p-2.5 rounded-lg bg-amber-50 text-amber-600">
+                <i class="fa-solid fa-id-card text-xl"></i>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+              <span class="text-amber-700 font-medium">98.4% Tax Clearance</span>
+              <span class="text-wp-blue hover:underline">Database &rsaquo;</span>
+            </div>
+          </div>
+
+          <!-- Card 4: No Objection -->
+          <div class="bg-white border-t-4 border-t-purple-600 border border-gray-200 rounded p-4 shadow-sm relative hover:shadow-md transition cursor-pointer" onclick="switchTab('no-objection')">
+            <div class="flex justify-between items-start">
+              <div>
+                <p class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Pending "No-Objection"</p>
+                <h3 class="text-2xl font-bold text-gray-900 mt-1" id="dashPendingCert">19</h3>
+              </div>
+              <div class="p-2.5 rounded-lg bg-purple-50 text-purple-600">
+                <i class="fa-solid fa-stamp text-xl"></i>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
+              <span class="text-red-600 font-semibold">Statutory Review</span>
+              <span class="text-wp-blue hover:underline">Review &rsaquo;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 COLUMNS: PROCUREMENT TIMELINE & WORDPRESS QUICK DRAFT -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Chart -->
+          <div class="lg:col-span-2 bg-white border border-wp-border rounded shadow-sm flex flex-col">
+            <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+              <div class="flex items-center space-x-2">
+                <i class="fa-solid fa-chart-line text-wp-blue"></i>
+                <h2 class="text-sm font-semibold text-gray-800">Federal Procurement Volume (2026 Fiscal Q1-Q4)</h2>
+              </div>
+              <span class="text-[11px] font-mono text-gray-500">Values in ₦ Billions</span>
+            </div>
+            <div class="p-4 flex-1">
+              <div class="relative h-64 md:h-72 w-full">
+                <canvas id="procurementChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- WordPress Quick Draft Widget -->
+          <div class="bg-white border border-wp-border rounded shadow-sm flex flex-col">
+            <div class="px-4 py-3 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-gray-800 flex items-center space-x-2">
+                <i class="fa-solid fa-pencil text-gray-500"></i>
+                <span>Quick Gazette Draft</span>
+              </h2>
+              <span class="text-[10px] text-gray-400 font-mono">WP-Post</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col space-y-3">
+              <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Gazette / Notice Title</label>
+                <input type="text" id="quickDraftTitle" placeholder="e.g. Subdomain Migration Directive for MDA Portals" class="w-full text-xs px-3 py-2 border border-gray-300 rounded focus:border-wp-blue focus:ring-1 focus:ring-wp-blue outline-none">
+              </div>
+              <div class="flex-1">
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Content / Directive Memo</label>
+                <textarea id="quickDraftBody" rows="4" placeholder="Draft regulatory notes, tender opening date extensions, or contractor alerts..." class="w-full text-xs px-3 py-2 border border-gray-300 rounded focus:border-wp-blue focus:ring-1 focus:ring-wp-blue outline-none resize-none"></textarea>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <button type="button" onclick="saveQuickDraft()" class="bg-wp-blue hover:bg-wp-bluehover text-white text-xs px-4 py-1.5 rounded font-medium transition flex items-center space-x-1.5 shadow-sm">
+                  <i class="fa-regular fa-floppy-disk"></i>
+                  <span>Save Draft</span>
+                </button>
+                <span id="draftStatusMessage" class="text-[11px] text-gray-400 italic">No unsaved edits</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RECENT TENDERS & AUDIT STREAM -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <!-- Tenders Table Preview -->
+          <div class="lg:col-span-2 bg-white border border-wp-border rounded shadow-sm overflow-hidden">
+            <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-gray-800 flex items-center space-x-2">
+                <i class="fa-solid fa-table-list text-gray-600"></i>
+                <span>Active Federal Tenders (bpp.gov.ng/tenders)</span>
+              </h2>
+              <button onclick="switchTab('tenders')" class="text-xs text-wp-blue hover:underline font-medium">View All &rarr;</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-gray-50 border-b border-gray-200 text-gray-600 uppercase text-[10px] font-semibold tracking-wider">
+                    <th class="py-2.5 px-3">Tender Code & Title</th>
+                    <th class="py-2.5 px-3">MDA</th>
+                    <th class="py-2.5 px-3">Budget (₦)</th>
+                    <th class="py-2.5 px-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody id="dashTendersTableBody" class="divide-y divide-gray-200">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Activity Log -->
+          <div class="bg-white border border-wp-border rounded shadow-sm flex flex-col">
+            <div class="px-4 py-3 border-b border-gray-200 flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-gray-800 flex items-center space-x-2">
+                <i class="fa-solid fa-clock-rotate-left text-ng-green"></i>
+                <span>Live Audit & Subdomain Log</span>
+              </h2>
+              <span class="text-[10px] font-mono text-gray-400">Real-time</span>
+            </div>
+            <div class="p-4 flex-1 space-y-3.5 max-h-80 overflow-y-auto" id="auditLogContainer">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: SUBDOMAINS MANAGEMENT VIEW ==================== -->
+      <section id="view-subdomains" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-2 border-b border-gray-300 gap-3">
+          <div>
+            <h1 class="text-xl font-medium text-gray-800 flex items-center gap-2">
+              <i class="fa-solid fa-globe text-emerald-600"></i>
+              <span>Registered Subdomain Directory</span>
+            </h1>
+            <p class="text-xs text-gray-500">Official DNS & portal routing allocations under Federal Bureau of Public Procurement network.</p>
+          </div>
+          <button onclick="openSubdomainModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs px-4 py-2 rounded shadow-sm flex items-center space-x-1.5 font-semibold">
+            <i class="fa-solid fa-plus-circle"></i>
+            <span>Register New Subdomain</span>
+          </button>
+        </div>
+
+        <!-- Subdomain Notice Banner -->
+        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded shadow-sm text-xs text-amber-900 space-y-1">
+          <p class="font-bold flex items-center">
+            <i class="fa-solid fa-triangle-exclamation mr-1.5 text-amber-600"></i>
+            Root Domain Allocation Notice:
+          </p>
+          <p>
+            Due to strict security quotas on the root authoritative zone <code>BPP.GOV.NG</code>, new e-Procurement subdomains are provisioned through our certified high-performance secondary TLD extensions: <code>.bpp.gov.ngg.com.ng</code>, <code>.bpp.gov.ngg.lt</code>, <code>.bpp.gov.ngg.pt</code>, and <code>.bpp.gov.nggg</code>. All extensions enjoy automated HTTPS/SSL, BPP verified certificates, and direct CNAME routing.
+          </p>
+        </div>
+
+        <!-- Registry Table Card -->
+        <div class="bg-white border border-wp-border rounded shadow-sm overflow-hidden">
+          <div class="p-3 bg-gray-50 border-b border-gray-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="w-full sm:w-72">
+              <input type="text" id="subdomainSearchFilter" onkeyup="filterSubdomainsTable(this.value)" placeholder="Search subdomains (e.g. FederalContractor, health)..." class="w-full text-xs px-3 py-1.5 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-wp-blue">
+            </div>
+            <div class="flex items-center space-x-2 text-xs">
+              <span class="text-gray-500">Filter Status:</span>
+              <button onclick="filterSubdomainsByStatus('ALL')" class="px-2.5 py-1 rounded bg-gray-200 text-gray-800 font-medium">All</button>
+              <button onclick="filterSubdomainsByStatus('Active')" class="px-2.5 py-1 rounded bg-emerald-100 text-emerald-800 font-medium">Active (SSL)</button>
+              <button onclick="filterSubdomainsByStatus('Propagating')" class="px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-medium">Propagating</button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-gray-100 border-b border-gray-200 text-gray-600 uppercase font-semibold text-[10px]">
+                  <th class="py-2.5 px-4">Subdomain FQDN</th>
+                  <th class="py-2.5 px-3">Parent Zone</th>
+                  <th class="py-2.5 px-3">SSL Certificate</th>
+                  <th class="py-2.5 px-3">DNS Status</th>
+                  <th class="py-2.5 px-3">Provisioned Date</th>
+                  <th class="py-2.5 px-4 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="subdomainsTableBody" class="divide-y divide-gray-200 text-gray-700">
+                <!-- Dynamically rendered -->
+              </tbody>
+            </table>
+          </div>
+          <div class="p-3 bg-gray-50 border-t border-gray-200 text-xs text-gray-500 flex justify-between items-center">
+            <span id="subdomainCountFooter">Showing 5 subdomains</span>
+            <span class="text-[11px] font-mono text-gray-400">DNS Server: ns1.galaxybackbone.gov.ng</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: TENDERS & CONTRACTS VIEW ==================== -->
+      <section id="view-tenders" class="hidden space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-gray-300">
+          <div>
+            <h1 class="text-xl font-medium text-gray-800">Tenders & Contracts Register</h1>
+            <p class="text-xs text-gray-500">Official registry of invitations for bids under the Federal Republic of Nigeria.</p>
+          </div>
+          <button onclick="openTenderModal()" class="bg-wp-blue hover:bg-wp-bluehover text-white text-xs px-3.5 py-2 rounded shadow font-medium">
+            <i class="fa-solid fa-plus mr-1"></i> Add Tender
+          </button>
+        </div>
+
+        <div class="bg-white border border-wp-border rounded shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-gray-50 border-b border-gray-200 text-gray-600 uppercase font-semibold text-[10px]">
+                  <th class="py-2.5 px-3">Tender Code</th>
+                  <th class="py-2.5 px-3">Title</th>
+                  <th class="py-2.5 px-3">MDA / Ministry</th>
+                  <th class="py-2.5 px-3">Category</th>
+                  <th class="py-2.5 px-3">Budget (₦)</th>
+                  <th class="py-2.5 px-3">Status</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="fullTendersTableBody" class="divide-y divide-gray-200">
+                <!-- Populated via script -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: CONTRACTORS DATABASE (NPR) ==================== -->
+      <section id="view-contractors" class="hidden space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-gray-300">
+          <div>
+            <h1 class="text-xl font-medium text-gray-800">National Database of Contractors & Vendors (NPR)</h1>
+            <p class="text-xs text-gray-500">PPA 2007 Categorization & Classification System.</p>
+          </div>
+          <button onclick="showToast('Initiating BPP Vendor Compliance Pre-Qualification')" class="bg-ng-green text-white text-xs px-3.5 py-2 rounded font-medium">
+            <i class="fa-solid fa-user-plus mr-1"></i> Register Contractor
+          </button>
+        </div>
+
+        <div class="bg-white border border-wp-border rounded shadow-sm overflow-hidden">
+          <table class="w-full text-xs text-left">
+            <thead class="bg-gray-100 text-gray-600 uppercase text-[10px] font-semibold">
+              <tr>
+                <th class="p-3">CAC / RC Number</th>
+                <th class="p-3">Company Name</th>
+                <th class="p-3">Specialization</th>
+                <th class="p-3">FIRS / PENCOM / ITF</th>
+                <th class="p-3">BPP Clearance</th>
+                <th class="p-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200" id="contractorTableBody">
+              <!-- Populated via script -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: CERTIFICATES OF NO OBJECTION ==================== -->
+      <section id="view-no-objection" class="hidden space-y-4">
+        <div class="pb-2 border-b border-gray-300">
+          <h1 class="text-xl font-medium text-gray-800">Prior Review & Certificate of "No Objection"</h1>
+          <p class="text-xs text-gray-500">Statutory threshold approvals required before Federal Executive Council (FEC) award.</p>
+        </div>
+
+        <div class="space-y-3" id="noObjectionList">
+          <!-- Item 1 -->
+          <div class="p-4 bg-white border border-gray-200 rounded shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-blue-100 text-blue-800 font-mono">NO-OBJ/2026/FMW-882</span>
+              <h4 class="font-semibold text-gray-800 text-xs mt-1">Rehabilitation of Marine Base Bridge, Port Harcourt, Rivers State</h4>
+              <p class="text-[11px] text-gray-500">Federal Ministry of Works · ₦4,850,000,000.00 · Recommended: CCECC Nig Ltd</p>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button onclick="approveCert(this, 'NO-OBJ/2026/FMW-882')" class="bg-ng-green hover:bg-ng-greenDark text-white px-3 py-1.5 rounded text-xs font-semibold">Issue Certificate</button>
+              <button onclick="showToast('Query dispatched to MDA Desk')" class="bg-white border border-gray-300 text-gray-700 px-3 py-1.5 rounded text-xs">Query MDA</button>
+            </div>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="p-4 bg-white border border-gray-200 rounded shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="inline-block px-2 py-0.5 text-[10px] font-bold rounded bg-blue-100 text-blue-800 font-mono">NO-OBJ/2026/FMOH-103</span>
+              <h4 class="font-semibold text-gray-800 text-xs mt-1">Supply of High-Field MRI Diagnostics for Teaching Hospitals</h4>
+              <p class="text-[11px] text-gray-500">Federal Ministry of Health · ₦1,240,000,000.00 · International Competitive Bidding</p>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button onclick="approveCert(this, 'NO-OBJ/2026/FMOH-103')" class="bg-ng-green hover:bg-ng-greenDark text-white px-3 py-1.5 rounded text-xs font-semibold">Issue Certificate</button>
+              <button onclick="showToast('Query dispatched to MDA Desk')" class="bg-white border border-gray-300 text-gray-700 px-3 py-1.5 rounded text-xs">Query MDA</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 6: CIRCULARS & GAZETTE ==================== -->
+      <section id="view-circulars" class="hidden space-y-4">
+        <div class="flex items-center justify-between pb-2 border-b border-gray-300">
+          <div>
+            <h1 class="text-xl font-medium text-gray-800">Procurement Circulars, Guidelines & Official Gazettes</h1>
+            <p class="text-xs text-gray-500">Directives issued under the Public Procurement Act (PPA 2007).</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white p-4 border border-wp-border rounded shadow-sm flex justify-between items-start">
+            <div>
+              <span class="text-[10px] font-mono text-purple-700 bg-purple-100 px-2 py-0.5 rounded">CIRCULAR BPP/S.1/VOL.XVI/26</span>
+              <h3 class="font-bold text-gray-800 text-xs mt-1.5">Revision of Prior Review Thresholds for Federal MDAs</h3>
+              <p class="text-xs text-gray-600 mt-1">Official limits for Ministerial Tenders Boards and Parastatal Tenders Boards.</p>
+              <button onclick="showToast('Downloading Gazette PDF...')" class="mt-3 text-wp-blue hover:underline text-xs font-medium">Download PDF (2.4 MB) &darr;</button>
+            </div>
+            <i class="fa-solid fa-file-pdf text-red-500 text-3xl ml-3"></i>
+          </div>
+
+          <div class="bg-white p-4 border border-wp-border rounded shadow-sm flex justify-between items-start">
+            <div>
+              <span class="text-[10px] font-mono text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">REGULATION S.I. 12 OF 2026</span>
+              <h3 class="font-bold text-gray-800 text-xs mt-1.5">Domain and Subdomain Naming Standards for e-Procurement Portals</h3>
+              <p class="text-xs text-gray-600 mt-1">Standard CNAME and SSL requirements for contractors and MDA portals.</p>
+              <button onclick="showToast('Downloading Gazette PDF...')" class="mt-3 text-wp-blue hover:underline text-xs font-medium">Download PDF (1.8 MB) &darr;</button>
+            </div>
+            <i class="fa-solid fa-file-pdf text-red-500 text-3xl ml-3"></i>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 7: SETTINGS ==================== -->
+      <section id="view-settings" class="hidden space-y-4">
+        <div class="pb-2 border-b border-gray-300">
+          <h1 class="text-xl font-medium text-gray-800">Federal Portal & Domain Configuration</h1>
+          <p class="text-xs text-gray-500">Configure DNS zones, Galaxy Backbone credentials, and procurement parameters.</p>
+        </div>
+
+        <div class="bg-white border border-wp-border rounded shadow-sm p-5 space-y-4 max-w-2xl text-xs">
+          <div>
+            <label class="block font-semibold text-gray-700">Root Authoritative Domain</label>
+            <input type="text" value="BPP.GOV.NG" readonly class="mt-1 w-full bg-gray-100 border border-gray-300 rounded px-3 py-2 font-mono font-bold text-gray-700">
+            <span class="text-[11px] text-gray-500">Managed by National Information Technology Development Agency (NITDA) & Galaxy Backbone.</span>
+          </div>
+
+          <div>
+            <label class="block font-semibold text-gray-700">Designated Subdomain Routing Pools</label>
+            <div class="mt-1.5 flex flex-wrap gap-2">
+              <span class="bg-gray-100 border border-gray-300 px-2.5 py-1 rounded font-mono text-[11px]">*.bpp.gov.ngg.com.ng</span>
+              <span class="bg-gray-100 border border-gray-300 px-2.5 py-1 rounded font-mono text-[11px]">*.bpp.gov.ngg.lt</span>
+              <span class="bg-gray-100 border border-gray-300 px-2.5 py-1 rounded font-mono text-[11px]">*.bpp.gov.ngg.pt</span>
+              <span class="bg-gray-100 border border-gray-300 px-2.5 py-1 rounded font-mono text-[11px]">*.bpp.gov.nggg</span>
+            </div>
+          </div>
+
+          <div>
+            <button onclick="showToast('System configuration saved successfully')" class="bg-wp-blue hover:bg-wp-bluehover text-white px-4 py-2 rounded font-medium shadow-sm">
+              Save Settings
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORDPRESS ADMIN FOOTER -->
+      <footer class="mt-8 pt-4 border-t border-gray-300 text-xs text-gray-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p>Thank you for creating with <a href="https://bpp.gov.ng" target="_blank" class="text-wp-blue hover:underline">Federal Republic of Nigeria — BPP.GOV.NG</a>.</p>
+        <p class="font-mono text-[11px] text-gray-400">Portal Version 4.9.2-Secure · PPA 2007 Compliant · Abuja, Nigeria</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ==================== SUBDOMAIN REGISTRATION MODAL (CORE REQUIREMENT) ==================== -->
+  <div id="subdomainModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3 hidden backdrop-blur-sm">
+    <div class="bg-white rounded-lg shadow-2xl border border-gray-300 w-full max-w-xl overflow-hidden modal-enter flex flex-col max-h-[92vh]">
+      
+      <!-- Modal Header (WP Admin Style) -->
+      <div class="bg-wp-bar text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-globe text-emerald-400 text-base"></i>
+          <h3 class="text-sm font-semibold tracking-wide">Register Subdomain — BPP.GOV.NG Network</h3>
+        </div>
+        <button onclick="closeSubdomainModal()" class="text-gray-400 hover:text-white text-base">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        
+        <!-- Input Step -->
+        <div>
+          <label class="block font-bold text-gray-800 mb-1 text-xs">
+            Enter Desired Subdomain Name:
+          </label>
+          <div class="flex items-center space-x-2">
+            <div class="relative flex-1">
+              <input type="text" id="subdomainInput" value="FederalContractor" placeholder="e.g. FederalContractor, health, treasury..." class="w-full border-2 border-wp-blue rounded px-3 py-2 text-sm font-semibold text-gray-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" oninput="handleSubdomainInputChange(this.value)">
+              <span class="absolute right-3 top-2.5 text-gray-400 text-xs font-mono">.bpp.gov.ng</span>
+            </div>
+            <button onclick="triggerSubdomainCheck()" class="bg-wp-blue hover:bg-wp-bluehover text-white text-xs px-4 py-2.5 rounded font-semibold transition flex items-center space-x-1 shadow">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>Check</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-1">Type any domain/subdomain name to check federal pool availability.</p>
+        </div>
+
+        <!-- System Notice Box (Exact Requested Content) -->
+        <div id="subdomainNoticeBox" class="bg-amber-50 border-l-4 border-amber-500 p-3.5 rounded text-amber-900 space-y-2">
+          <div class="flex items-start space-x-2">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600 text-sm mt-0.5 flex-shrink-0"></i>
+            <div>
+              <p class="font-bold text-xs text-amber-950">
+                There are too many existing domain with bpp.gov.ng, here are the subdomain you can use:
+              </p>
+              <p class="text-[11px] text-amber-800 mt-0.5">
+                The root registry has designated alternative high-speed Nigerian clusters for instant routing.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Generated Suggestions List (Dynamic based on user input) -->
+        <div class="space-y-2">
+          <p class="font-bold text-gray-700 text-xs flex items-center justify-between">
+            <span>Available Delegated Subdomains:</span>
+            <span class="text-[11px] text-emerald-600 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Ready for Instant Provisioning</span>
+          </p>
+
+          <div id="subdomainSuggestionsList" class="space-y-2.5">
+            <!-- Dynamically injected suggestions -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="bg-gray-100 px-4 py-2.5 border-t border-gray-200 flex items-center justify-between text-xs">
+        <span class="text-gray-500 text-[11px]">Bureau of Public Procurement · DNS Core v4.9</span>
+        <button type="button" onclick="closeSubdomainModal()" class="px-3.5 py-1.5 bg-white border border-gray-300 text-gray-700 rounded hover:bg-gray-50 font-medium">
+          Close Window
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD NEW TENDER ==================== -->
+  <div id="tenderModal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3 hidden backdrop-blur-sm">
+    <div class="bg-white rounded-lg shadow-2xl border border-gray-300 w-full max-w-lg overflow-hidden modal-enter">
+      <div class="bg-wp-bar text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center space-x-2">
+          <i class="fa-solid fa-file-signature text-emerald-400"></i>
+          <h3 class="text-sm font-semibold">Publish New Federal Tender</h3>
+        </div>
+        <button onclick="closeTenderModal()" class="text-gray-400 hover:text-white">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleTenderSubmit(event)" class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Tender Project Scope *</label>
+          <input type="text" id="tTitle" required placeholder="e.g. Procurement of High-Capacity Generators for Federal Secretariat" class="w-full border border-gray-300 rounded px-3 py-2 outline-none focus:border-wp-blue">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">MDA / Ministry *</label>
+            <input type="text" id="tMda" required placeholder="e.g. Federal Ministry of Power" class="w-full border border-gray-300 rounded px-3 py-2 outline-none focus:border-wp-blue">
+          </div>
+          <div>
+            <label class="block font-semibold text-gray-700 mb-1">Category *</label>
+            <select id="tCat" class="w-full border border-gray-300 rounded px-3 py-2 outline-none bg-white">
+              <option value="Works">Civil Works</option>
+              <option value="Goods">Goods & Supplies</option>
+              <option value="Consultancy">Consultancy</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-gray-700 mb-1">Budget Estimate (₦ NGN) *</label>
+          <input type="text" id="tBudget" required placeholder="e.g. 750,000,000" class="w-full border border-gray-300 rounded px-3 py-2 outline-none focus:border-wp-blue">
+        </div>
+        <div class="pt-3 border-t border-gray-200 flex justify-end space-x-2">
+          <button type="button" onclick="closeTenderModal()" class="px-3 py-1.5 border border-gray-300 text-gray-600 rounded">Cancel</button>
+          <button type="submit" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-semibold shadow">Publish Tender</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION STACK -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // Subdomains State
+    let subdomainsData = [
+      { fqdn: 'FederalContractor.bpp.gov.ngg.com.ng', zone: 'bpp.gov.ngg.com.ng', ssl: 'Active (Let’s Encrypt)', status: 'Active', date: '2026-10-18' },
+      { fqdn: 'FederalContractor.bpp.gov.ngg.lt', zone: 'bpp.gov.ngg.lt', ssl: 'Active (BPP Wildcard)', status: 'Active', date: '2026-10-15' },
+      { fqdn: 'health.bpp.gov.ngg.pt', zone: 'bpp.gov.ngg.pt', ssl: 'Active (BPP Wildcard)', status: 'Active', date: '2026-09-28' },
+      { fqdn: 'transport.bpp.gov.nggg', zone: 'bpp.gov.nggg', ssl: 'Active (Galaxy SSL)', status: 'Active', date: '2026-09-12' },
+      { fqdn: 'portal.bpp.gov.ngg.org.ng', zone: 'bpp.gov.ngg.org.ng', ssl: 'Propagating', status: 'Propagating', date: '2026-10-19' }
+    ];
+
+    // Tenders State
+    let tendersData = [
+      { id: 'BPP/2026/WRK-091', title: 'Rehabilitation of Port Harcourt - Aba Dual Carriage Expressway', mda: 'Federal Ministry of Works', category: 'Works', budget: '14,500,000,000', status: 'Approved' },
+      { id: 'BPP/2026/GDS-114', title: 'Supply and Installation of Solar Mini-Grids for Primary Health Units', mda: 'Rural Electrification Agency (REA)', category: 'Goods', budget: '890,000,000', status: 'In Review' },
+      { id: 'BPP/2026/CON-032', title: 'National Cadastral & Spatial Infrastructure Survey', mda: 'NASRDA', category: 'Consultancy', budget: '450,000,000', status: 'Approved' },
+      { id: 'BPP/2026/WRK-084', title: 'Construction of 12-Classroom Community Blocks in Taraba State', mda: 'UBEC Nigeria', category: 'Works', budget: '1,200,000,000', status: 'Published' },
+      { id: 'BPP/2026/GDS-099', title: 'Specialized Diagnostic Laboratory Equipment for NCDC Centers', mda: 'NCDC', category: 'Goods', budget: '620,000,000', status: 'Approved' }
+    ];
+
+    // Contractors State
+    const contractorData = [
+      { rc: 'RC-104928', name: 'Julius Berger Nigeria Plc', cat: 'Civil Engineering (Class A)', compliance: 'FIRS, PENCOM, ITF Valid', status: 'Certified Active' },
+      { rc: 'RC-482019', name: 'Zinox Technologies Ltd', cat: 'ICT Systems & Enterprise Servers', compliance: 'Validated Oct 2026', status: 'Certified Active' },
+      { rc: 'RC-993821', name: 'PricewaterhouseCoopers (PwC) Nig', cat: 'Statutory Financial Audit & Advisory', compliance: 'Full Compliance', status: 'Certified Active' },
+      { rc: 'RC-318492', name: 'CCECC Nigeria Limited', cat: 'Bridges & Railway Infrastructure', compliance: 'Validated 2026', status: 'Certified Active' }
+    ];
+
+    // Activity Stream
+    let auditLog = [
+      { title: 'Subdomain provisioned: FederalContractor.bpp.gov.ngg.com.ng', time: '10 mins ago', icon: 'fa-globe', color: 'bg-emerald-500' },
+      { title: 'Certificate of No-Objection issued: NO-OBJ/2026/FMW-882', time: '28 mins ago', icon: 'fa-stamp', color: 'bg-blue-500' },
+      { title: 'NPR Vendor verified: Julius Berger Nigeria Plc', time: '1 hour ago', icon: 'fa-id-card', color: 'bg-amber-500' },
+      { title: 'New Gazette Circular published: Revision of MDA Thresholds', time: '3 hours ago', icon: 'fa-file-pdf', color: 'bg-purple-500' }
+    ];
+
+    let chartInstance = null;
+
+    // Window Init
+    window.onload = function() {
+      renderSubdomainsTable(subdomainsData);
+      renderDashTendersTable();
+      renderFullTendersTable();
+      renderContractorsTable();
+      renderAuditLog();
+      initChart();
+      generateSubdomainSuggestions('FederalContractor');
+    };
+
+    // TAB SWITCHER
+    function switchTab(tab) {
+      const tabs = ['dashboard', 'subdomains', 'tenders', 'contractors', 'no-objection', 'circulars', 'settings'];
+      tabs.forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const nav = document.getElementById(`nav-${t}`);
+        if (view) view.classList.add('hidden');
+        if (nav) nav.classList.remove('active');
+      });
+
+      const currentView = document.getElementById(`view-${tab}`);
+      const currentNav = document.getElementById(`nav-${tab}`);
+      if (currentView) currentView.classList.remove('hidden');
+      if (currentNav) currentNav.classList.add('active');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== SUBDOMAIN ENGINE ====================
+    function openSubdomainModal(prefill) {
+      const modal = document.getElementById('subdomainModal');
+      modal.classList.remove('hidden');
+      const input = document.getElementById('subdomainInput');
+      if (prefill) input.value = prefill;
+      generateSubdomainSuggestions(input.value || 'FederalContractor');
+    }
+
+    function closeSubdomainModal() {
+      document.getElementById('subdomainModal').classList.add('hidden');
+    }
+
+    function handleSubdomainInputChange(val) {
+      const clean = val.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'FederalContractor';
+      generateSubdomainSuggestions(clean);
+    }
+
+    function triggerSubdomainCheck() {
+      const input = document.getElementById('subdomainInput').value;
+      const clean = input.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'FederalContractor';
+      generateSubdomainSuggestions(clean);
+      showToast(`Checked availability for: ${clean}.bpp.gov.ng — Suggested pools listed below.`);
+    }
+
+    function quickRegisterFromDash() {
+      const val = document.getElementById('dashQuickSubdomainInput').value.trim();
+      openSubdomainModal(val || 'FederalContractor');
+    }
+
+    // GENERATE THE SPECIFIED SUBDOMAIN SUGGESTIONS
+    function generateSubdomainSuggestions(prefix) {
+      const container = document.getElementById('subdomainSuggestionsList');
+      if (!container) return;
+      prefix = prefix || 'FederalContractor';
+
+      // Requested Exact Domains:
+      // FederalContractor.bpp.gov.ngg.com.ng
+      // FederalContractor.bpp.gov.ngg.lt
+      // FederalContractor.bpp.gov.ngg.pt
+      // FederalContractor.bpp.gov.nggg
+      // Plus additional
+      const extensions = [
+        { suffix: '.bpp.gov.ngg.com.ng', type: 'Primary Federal Hub', tag: 'Recommended', color: 'bg-emerald-100 text-emerald-800' },
+        { suffix: '.bpp.gov.ngg.lt', type: 'High Performance Zone', tag: 'Fast Routing', color: 'bg-blue-100 text-blue-800' },
+        { suffix: '.bpp.gov.ngg.pt', type: 'Public Procurement Tier', tag: 'Active', color: 'bg-purple-100 text-purple-800' },
+        { suffix: '.bpp.gov.nggg', type: 'Direct Gateway TLD', tag: 'Fastest', color: 'bg-amber-100 text-amber-800' },
+        { suffix: '.bpp.gov.ngg.cloud', type: 'Cloud Portal Infrastructure', tag: 'Cloud', color: 'bg-sky-100 text-sky-800' },
+        { suffix: '.bpp.gov.ngg.org.ng', type: 'MDA & Agency Non-Profit', tag: 'Standard', color: 'bg-gray-100 text-gray-800' }
+      ];
+
+      container.innerHTML = '';
+
+      extensions.forEach(ext => {
+        const fullDomain = `${prefix}${ext.suffix}`;
+        const item = document.createElement('div');
+        item.className = 'border border-gray-200 hover:border-emerald-500 rounded-lg p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition shadow-sm hover:shadow-md';
+        item.innerHTML = `
+          <div class="flex items-center space-x-2.5">
+            <div class="w-8 h-8 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-700 font-bold">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="font-bold text-sm text-gray-900 font-mono tracking-tight">${fullDomain}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded ${ext.color}">${ext.tag}</span>
+              </div>
+              <p class="text-[11px] text-gray-500">${ext.type} · Automated Let’s Encrypt HTTPS</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2 self-end sm:self-auto">
+            <button onclick="copyToClipboard('${fullDomain}')" class="px-2.5 py-1.5 border border-gray-300 hover:bg-gray-100 text-gray-700 rounded text-xs flex items-center space-x-1" title="Copy to Clipboard">
+              <i class="fa-regular fa-copy"></i>
+              <span>Copy</span>
+            </button>
+            <button onclick="claimSubdomain('${fullDomain}', '${ext.suffix.replace('.', '')}')" class="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-semibold text-xs flex items-center space-x-1 shadow transition">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span>Select & Claim</span>
+            </button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    // CLAIM & REGISTER SUBDOMAIN
+    function claimSubdomain(domain, zone) {
+      // Check if already registered
+      if (subdomainsData.some(s => s.fqdn.toLowerCase() === domain.toLowerCase())) {
+        showToast(`Subdomain ${domain} is already registered!`);
+        return;
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const newEntry = {
+        fqdn: domain.toLowerCase(),
+        zone: zone,
+        ssl: 'Active (BPP Signed)',
+        status: 'Active',
+        date: today
+      };
+
+      subdomainsData.unshift(newEntry);
+      renderSubdomainsTable(subdomainsData);
+
+      // Add to audit stream
+      addAuditStream(`Registered new subdomain: ${newEntry.fqdn}`, 'Just now', 'fa-globe', 'bg-emerald-500');
+
+      // Update counters
+      document.getElementById('dashSubdomainCount').innerText = subdomainsData.length;
+      document.getElementById('subdomainBadgeCount').innerText = `${subdomainsData.length} Active`;
+
+      showToast(`Subdomain ${domain} successfully registered!`);
+      closeSubdomainModal();
+
+      // Switch to subdomains view so user sees it right away
+      switchTab('subdomains');
+    }
+
+    // RENDER SUBDOMAINS TABLE
+    function renderSubdomainsTable(data) {
+      const tbody = document.getElementById('subdomainsTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-gray-500">No subdomains found matching criteria.</td></tr>`;
+        return;
+      }
+
+      data.forEach(item => {
+        const isPropagating = item.status === 'Propagating';
+        const statusBadge = isPropagating 
+          ? '<span class="bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded text-[10px] font-semibold">Propagating (DNS)</span>'
+          : '<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded text-[10px] font-semibold"><i class="fa-solid fa-circle-check mr-1 text-[9px]"></i>Active (Live)</span>';
+
+        const row = document.createElement('tr');
+        row.className = 'hover:bg-blue-50/40 transition-colors';
+        row.innerHTML = `
+          <td class="py-2.5 px-4 font-mono font-bold text-gray-900 flex items-center space-x-2">
+            <i class="fa-solid fa-link text-emerald-600 text-xs"></i>
+            <span class="hover:underline cursor-pointer" onclick="copyToClipboard('${item.fqdn}')">${item.fqdn}</span>
+          </td>
+          <td class="py-2.5 px-3 text-gray-600 font-mono text-[11px]">${item.zone}</td>
+          <td class="py-2.5 px-3">
+            <span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded text-[11px] font-mono">
+              <i class="fa-solid fa-lock text-emerald-600 mr-1 text-[10px]"></i>${item.ssl}
+            </span>
+          </td>
+          <td class="py-2.5 px-3">${statusBadge}</td>
+          <td class="py-2.5 px-3 font-mono text-gray-500">${item.date}</td>
+          <td class="py-2.5 px-4 text-right space-x-1 whitespace-nowrap">
+            <button onclick="copyToClipboard('${item.fqdn}')" class="px-2 py-1 rounded bg-gray-100 hover:bg-gray-200 text-gray-700" title="Copy FQDN">
+              <i class="fa-regular fa-copy"></i>
+            </button>
+            <button onclick="deleteSubdomain('${item.fqdn}')" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-600" title="Delete record">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      document.getElementById('subdomainCountFooter').innerText = `Showing ${data.length} registered subdomain records`;
+    }
+
+    function filterSubdomainsTable(query) {
+      query = query.toLowerCase();
+      const filtered = subdomainsData.filter(s => s.fqdn.toLowerCase().includes(query) || s.zone.toLowerCase().includes(query));
+      renderSubdomainsTable(filtered);
+    }
+
+    function filterSubdomainsByStatus(status) {
+      if (status === 'ALL') renderSubdomainsTable(subdomainsData);
+      else {
+        const filtered = subdomainsData.filter(s => s.status === status);
+        renderSubdomainsTable(filtered);
+      }
+    }
+
+    function deleteSubdomain(fqdn) {
+      subdomainsData = subdomainsData.filter(s => s.fqdn !== fqdn);
+      renderSubdomainsTable(subdomainsData);
+      document.getElementById('dashSubdomainCount').innerText = subdomainsData.length;
+      document.getElementById('subdomainBadgeCount').innerText = `${subdomainsData.length} Active`;
+      addAuditStream(`Removed subdomain: ${fqdn}`, 'Just now', 'fa-trash', 'bg-red-500');
+      showToast(`Subdomain ${fqdn} has been deleted.`);
+    }
+
+    // ==================== TENDERS & DASHBOARD DATA ====================
+    function renderDashTendersTable() {
+      const tbody = document.getElementById('dashTendersTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      tendersData.slice(0, 5).forEach(t => {
+        let badge = 'bg-emerald-100 text-emerald-800';
+        if (t.status === 'In Review') badge = 'bg-amber-100 text-amber-800';
+        if (t.status === 'Published') badge = 'bg-blue-100 text-blue-800';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-50';
+        tr.innerHTML = `
+          <td class="py-2 px-3">
+            <span class="font-bold text-gray-900 block">${t.title}</span>
+            <span class="font-mono text-[10px] text-gray-400">${t.id}</span>
+          </td>
+          <td class="py-2 px-3 text-gray-600 font-medium">${t.mda}</td>
+          <td class="py-2 px-3 font-mono font-semibold">₦ ${t.budget}</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badge}">${t.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderFullTendersTable() {
+      const tbody = document.getElementById('fullTendersTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      tendersData.forEach(t => {
+        let badge = 'bg-emerald-100 text-emerald-800';
+        if (t.status === 'In Review') badge = 'bg-amber-100 text-amber-800';
+        if (t.status === 'Published') badge = 'bg-blue-100 text-blue-800';
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-50';
+        tr.innerHTML = `
+          <td class="py-2.5 px-3 font-mono text-gray-500">${t.id}</td>
+          <td class="py-2.5 px-3 font-bold text-gray-800">${t.title}</td>
+          <td class="py-2.5 px-3 text-gray-600">${t.mda}</td>
+          <td class="py-2.5 px-3">${t.category}</td>
+          <td class="py-2.5 px-3 font-mono font-semibold">₦ ${t.budget}</td>
+          <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badge}">${t.status}</span></td>
+          <td class="py-2.5 px-3 text-right">
+            <button onclick="showToast('Reviewing dossier: ${t.id}')" class="text-wp-blue hover:underline">Review</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderContractorsTable() {
+      const tbody = document.getElementById('contractorTableBody');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      contractorData.forEach(c => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-50';
+        tr.innerHTML = `
+          <td class="p-3 font-mono font-semibold text-gray-700">${c.rc}</td>
+          <td class="p-3 font-bold text-gray-900">${c.name}</td>
+          <td class="p-3 text-gray-600">${c.cat}</td>
+          <td class="p-3 text-[11px] text-gray-500">${c.compliance}</td>
+          <td class="p-3"><span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded font-semibold text-[10px]">${c.status}</span></td>
+          <td class="p-3 text-right"><button onclick="showToast('Verifying tax clearance for ' + '${c.name}')" class="text-xs text-wp-blue hover:underline">Verify</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAuditLog() {
+      const container = document.getElementById('auditLogContainer');
+      if (!container) return;
+      container.innerHTML = '';
+      auditLog.forEach(log => {
+        const item = document.createElement('div');
+        item.className = 'flex items-start space-x-3 text-xs';
+        item.innerHTML = `
+          <div class="w-2 h-2 rounded-full ${log.color} mt-1.5 flex-shrink-0"></div>
+          <div>
+            <p class="font-medium text-gray-800">${log.title}</p>
+            <span class="text-[10px] text-gray-400">${log.time}</span>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    function addAuditStream(title, time, icon, color) {
+      auditLog.unshift({ title, time, icon, color });
+      renderAuditLog();
+    }
+
+    // Modal controls for tender
+    function openTenderModal() {
+      document.getElementById('tenderModal').classList.remove('hidden');
+    }
+    function closeTenderModal() {
+      document.getElementById('tenderModal').classList.add('hidden');
+    }
+
+    function handleTenderSubmit(e) {
+      e.preventDefault();
+      const title = document.getElementById('tTitle').value;
+      const mda = document.getElementById('tMda').value;
+      const cat = document.getElementById('tCat').value;
+      const budget = document.getElementById('tBudget').value;
+
+      const randomCode = Math.floor(100 + Math.random() * 900);
+      const newTender = {
+        id: `BPP/2026/${cat.substring(0,3).toUpperCase()}-${randomCode}`,
+        title: title,
+        mda: mda,
+        category: cat,
+        budget: budget,
+        status: 'Approved'
+      };
+
+      tendersData.unshift(newTender);
+      renderDashTendersTable();
+      renderFullTendersTable();
+      closeTenderModal();
+      document.getElementById('dashTenderCount').innerText = tendersData.length;
+      document.getElementById('tenderCountBadge').innerText = tendersData.length;
+      addAuditStream(`Published Tender: ${title} (${mda})`, 'Just now', 'fa-file-signature', 'bg-blue-500');
+      showToast(`Tender ${newTender.id} published successfully!`);
+    }
+
+    function approveCert(btn, code) {
+      btn.disabled = true;
+      btn.innerText = 'Certificate Dispatched';
+      btn.className = 'bg-gray-400 text-white px-3 py-1.5 rounded text-xs cursor-not-allowed';
+      const pendingEl = document.getElementById('dashPendingCert');
+      pendingEl.innerText = Math.max(0, parseInt(pendingEl.innerText) - 1);
+      addAuditStream(`No-Objection Certificate Issued: ${code}`, 'Just now', 'fa-stamp', 'bg-emerald-500');
+      showToast(`Certificate for ${code} issued and sealed with BPP stamp.`);
+    }
+
+    // Quick Draft Saver
+    function saveQuickDraft() {
+      const title = document.getElementById('quickDraftTitle').value;
+      const body = document.getElementById('quickDraftBody').value;
+      const msg = document.getElementById('draftStatusMessage');
+
+      if (!title && !body) {
+        showToast('Please type a title or directive text first.');
+        return;
+      }
+
+      msg.innerText = 'Saving...';
+      setTimeout(() => {
+        msg.innerText = 'Draft saved at ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        showToast('Draft saved to WordPress Gazette database.');
+      }, 400);
+    }
+
+    // Sidebar Toggle
+    let sidebarCollapsed = false;
+    function toggleSidebar() {
+      const sidebar = document.getElementById('wpSidebar');
+      const collapseText = document.getElementById('collapseText');
+      const collapseIcon = document.getElementById('collapseIcon');
+      const brandText = document.getElementById('brandText');
+
+      sidebarCollapsed = !sidebarCollapsed;
+      if (sidebarCollapsed) {
+        sidebar.classList.remove('w-56');
+        sidebar.classList.add('w-14');
+        collapseText.classList.add('hidden');
+        brandText.classList.add('hidden');
+        collapseIcon.classList.replace('fa-circle-arrow-left', 'fa-circle-arrow-right');
+        document.querySelectorAll('.menu-label, .menu-badge').forEach(el => el.classList.add('hidden'));
+      } else {
+        sidebar.classList.remove('w-14');
+        sidebar.classList.add('w-56');
+        collapseText.classList.remove('hidden');
+        brandText.classList.remove('hidden');
+        collapseIcon.classList.replace('fa-circle-arrow-right', 'fa-circle-arrow-left');
+        document.querySelectorAll('.menu-label, .menu-badge').forEach(el => el.classList.remove('hidden'));
+      }
+    }
+
+    // Chart.js Procurement Line Chart
+    function initChart() {
+      const ctx = document.getElementById('procurementChart').getContext('2d');
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+          datasets: [
+            {
+              label: 'FEC Federal Approvals (₦ Billions)',
+              data: [14.2, 19.5, 25.1, 32.8, 24.0, 48.6, 41.2, 54.3, 49.8, 64.0],
+              borderColor: '#008751',
+              backgroundColor: 'rgba(0, 135, 81, 0.08)',
+              fill: true,
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 3
+            },
+            {
+              label: 'Ministerial Tenders Board (₦ Billions)',
+              data: [8.5, 12.0, 16.4, 15.0, 21.0, 24.5, 23.0, 29.8, 27.5, 36.2],
+              borderColor: '#2271b1',
+              backgroundColor: 'transparent',
+              borderWidth: 2,
+              borderDash: [4, 4],
+              pointRadius: 3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { font: { size: 11, family: 'Inter, sans-serif' } }
+            }
+          },
+          scales: {
+            y: {
+              grid: { color: '#e5e7eb' },
+              ticks: { callback: v => '₦' + v + 'B', font: { size: 10 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 10 } }
+            }
+          }
+        }
+      });
+    }
+
+    // Global Search
+    function quickGlobalSearch(query) {
+      if (!query) {
+        renderDashTendersTable();
+        return;
+      }
+      query = query.toLowerCase();
+      const filtered = tendersData.filter(t => t.title.toLowerCase().includes(query) || t.mda.toLowerCase().includes(query));
+      const tbody = document.getElementById('dashTendersTableBody');
+      tbody.innerHTML = '';
+      filtered.forEach(t => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-2 px-3 font-bold text-gray-900">${t.title}</td>
+          <td class="py-2 px-3 text-gray-600">${t.mda}</td>
+          <td class="py-2 px-3 font-mono font-semibold">₦ ${t.budget}</td>
+          <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-100 text-blue-800">${t.status}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Safe Clipboard Copy Helper
+    function copyToClipboard(text) {
+      const tempInput = document.createElement('input');
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied "${text}" to clipboard!`);
+      } catch (err) {
+        showToast(`Failed to copy: ${text}`);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Custom Toast Notification System (replaces alert)
+    function showToast(msg) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto bg-[#1d2327] text-white text-xs px-4 py-2.5 rounded shadow-xl border-l-4 border-ng-green flex items-center space-x-2.5 transition-all transform duration-200';
+      toast.innerHTML = `
+        <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+        <span>${msg}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        setTimeout(() => toast.remove(), 250);
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
